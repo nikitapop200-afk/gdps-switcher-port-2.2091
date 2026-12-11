@@ -4,7 +4,7 @@
 #include <km7dev.server_api/include/ServerAPIEvents.hpp>
 
 Result<> MigrationManager::setup() {
-    GEODE_UNWRAP_INTO(auto savePath, (dirs::getSaveDir() / "gdpses").toStdPath());
+    std::filesystem::path savePath = (dirs::getSaveDir() / "gdpses").string();
 
     std::error_code err;
     if (!std::filesystem::exists(savePath, err)) {
@@ -42,12 +42,7 @@ std::string MigrationManager::urlToFilenameSafe(std::string_view url) {
 }
 
 void MigrationManager::migrateData() {
-    auto savePathRes = dirs::getSaveDir().toStdPath();
-    if (!savePathRes) {
-        log::error("Failed to resolve save directory: {}", savePathRes.unwrapErr());
-        return;
-    }
-    std::filesystem::path savePath = std::move(savePathRes).unwrap();
+    std::filesystem::path savePath = dirs::getSaveDir().string();
     std::filesystem::path gdpsPath = savePath / "gdpses";
 
     auto main = GDPSMain::get();
