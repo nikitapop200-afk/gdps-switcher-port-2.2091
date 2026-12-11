@@ -46,9 +46,14 @@ jobs:
           mkdir -p cli-profile/geode/mods
           curl -L --fail -o cli-profile/geode/mods/km7dev.server_api.geode \
             https://github.com/nikitapop200-afk/server-api-port-2.2091/releases/download/4.0.2/km7dev.server_api.geode
-          curl -L --fail https://github.com/nikitapop200-afk/server-api-port-2.2091/archive/refs/heads/main.tar.gz | tar -xz
-          mkdir -p server-api-headers/km7dev.server_api/include
-          mv server-api-port-2.2091-main/*.hpp server-api-headers/km7dev.server_api/include/
+          curl -L --fail -o api-src.tar.gz \
+            https://github.com/nikitapop200-afk/server-api-port-2.2091/archive/refs/heads/main.tar.gz
+          mkdir -p extracted server-api-headers/km7dev.server_api/include
+          tar -xzf api-src.tar.gz -C extracted
+          find extracted -name '*.hpp' -exec cp {} server-api-headers/km7dev.server_api/include/ \;
+          test -f server-api-headers/km7dev.server_api/include/ServerAPIEvents.hpp
+          echo "--- headers in place: ---"
+          ls -la server-api-headers/km7dev.server_api/include/
 
       - name: Set Release Build
         run: echo "RELEASE_BUILD=${{ github.event.inputs.build_type == 'release' }}" >> $GITHUB_ENV
