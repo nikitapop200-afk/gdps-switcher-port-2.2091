@@ -94,8 +94,8 @@ ModifyServerPopup *ModifyServerPopup::create(GDPSTypes::Server server, ServerLis
 
 void ModifyServerPopup::checkValidity() {
     auto serverValidity = GDPSMain::get()->isValidServer(m_server);
-    constexpr ccColor3B invalidColor = {255, 100, 100};
-    constexpr ccColor3B validColor   = {255, 255, 255};
+    constexpr cocos2d::ccColor4B invalidColor = {255, 100, 100, 255};
+    constexpr cocos2d::ccColor4B validColor   = {255, 255, 255, 255};
 
     if (serverValidity & GDPSTypes::ServerInvalidity::UrlInvalid) {
         m_urlInput->setTextColor(invalidColor);
