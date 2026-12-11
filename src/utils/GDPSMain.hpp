@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Types.hpp"
-#include <nikitapop200-afk.server_api_port_2.2091/include/ServerAPIEvents.hpp>
+#include <km7dev.server_api/include/ServerAPIEvents.hpp>
 
 #include <vector>
 #include <string>
