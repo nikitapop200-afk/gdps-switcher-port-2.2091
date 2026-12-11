@@ -18,14 +18,8 @@ bool ModifyServerPopup::init(GDPSTypes::Server server, ServerListLayer* layer) {
     this->m_orig = server;
     this->setTitle(this->m_isNew ? "Add Server" : "Edit Server");
     this->setID("ModifyServerPopup"_spr);
-    m_closeBtn->removeFromParent();
-    m_closeBtn = CCMenuItemSpriteExtra::create(
-        CircleButtonSprite::createWithSpriteFrameName("geode.loader/close.png", .9f, CircleBaseColor::DarkPurple, CircleBaseSize::Small),
-        this, menu_selector(ModifyServerPopup::onClose)
-    );
-    m_buttonMenu->addChildAtPosition(m_closeBtn, Anchor::TopLeft, {3.f, -3.f});
+
     m_buttonMenu->setID("button-menu");
-    m_closeBtn->setID("close-button");
     m_mainLayer->setID("main-layer");
     m_title->setID("title");
 
@@ -104,15 +98,15 @@ void ModifyServerPopup::checkValidity() {
     constexpr ccColor3B validColor   = {255, 255, 255};
 
     if (serverValidity & GDPSTypes::ServerInvalidity::UrlInvalid) {
-        m_urlInput->getInputNode()->setLabelNormalColor(invalidColor);
+        m_urlInput->setTextColor(invalidColor);
     } else {
-        m_urlInput->getInputNode()->setLabelNormalColor(validColor);
+        m_urlInput->setTextColor(validColor);
     }
 
     if (serverValidity & GDPSTypes::ServerInvalidity::NameInvalid) {
-        m_nameInput->getInputNode()->setLabelNormalColor(invalidColor);
+        m_nameInput->setTextColor(invalidColor);
     } else {
-        m_nameInput->getInputNode()->setLabelNormalColor(validColor);
+        m_nameInput->setTextColor(validColor);
     }
 
     if (serverValidity == GDPSTypes::ServerInvalidity::Valid) {
