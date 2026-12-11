@@ -29,4 +29,19 @@ endif()
 target_include_directories(${PROJECT_NAME} PRIVATE src include)
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
+CPMAddPackage(
+    NAME server-api
+    GITHUB_REPOSITORY nikitapop200-afk/server-api-port-2.2091
+    GIT_TAG 4.0.2
+    DOWNLOAD_ONLY ON
+)
+
+# Заголовки лежат в корне репозитория, а инклуды в коде свитчера
+# идут как <km7dev.server_api/include/...> — собираем нужную структуру
+file(GLOB SERVER_API_HEADERS ${server-api_SOURCE_DIR}/*.hpp)
+file(COPY ${SERVER_API_HEADERS}
+     DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/km7dev.server_api/include)
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+
 setup_geode_mod(${PROJECT_NAME})
