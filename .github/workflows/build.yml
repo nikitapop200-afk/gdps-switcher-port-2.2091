@@ -41,11 +41,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download server-api from GitHub
+      - name: Download server-api (binary + headers)
         run: |
           mkdir -p cli-profile/geode/mods
           curl -L --fail -o cli-profile/geode/mods/km7dev.server_api.geode \
             https://github.com/nikitapop200-afk/server-api-port-2.2091/releases/download/4.0.2/km7dev.server_api.geode
+          curl -L --fail https://github.com/nikitapop200-afk/server-api-port-2.2091/archive/refs/heads/main.tar.gz | tar -xz
+          mkdir -p server-api-headers/km7dev.server_api/include
+          mv server-api-port-2.2091-main/*.hpp server-api-headers/km7dev.server_api/include/
 
       - name: Set Release Build
         run: echo "RELEASE_BUILD=${{ github.event.inputs.build_type == 'release' }}" >> $GITHUB_ENV
