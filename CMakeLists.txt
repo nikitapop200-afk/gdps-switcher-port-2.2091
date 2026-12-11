@@ -29,11 +29,11 @@ endif()
 target_include_directories(${PROJECT_NAME} PRIVATE src include)
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-CPMAddPackage(
-    NAME server-api
-    GITHUB_REPOSITORY nikitapop200-afk/server-api-port-2.2091
-    GIT_TAG 4.0.2
-    DOWNLOAD_ONLY ON
+target_include_directories(${PROJECT_NAME} PRIVATE src include)
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/server-api-headers)
+add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+
+setup_geode_mod(${PROJECT_NAME})
 )
 
 # Заголовки лежат в корне репозитория, а инклуды в коде свитчера
