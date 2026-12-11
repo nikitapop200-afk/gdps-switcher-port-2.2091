@@ -41,16 +41,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set Release Build
-        run: echo "RELEASE_BUILD=${{ github.event.inputs.build_type == 'release' }}" >> $GITHUB_ENV
-        - uses: actions/checkout@v4
-
       - name: Download server-api from GitHub
         run: |
           mkdir -p cli-profile/geode/mods
-          gh release download nightly --repo nikitapop200-afk/server-api-port-2.2091 --pattern '*.geode' --dir cli-profile/geode/mods
-        env:
-          GH_TOKEN: ${{ github.token }}
+          curl -L --fail -o cli-profile/geode/mods/km7dev.server_api.geode \
+            https://github.com/nikitapop200-afk/server-api-port-2.2091/releases/download/4.0.2/km7dev.server_api.geode
 
       - name: Set Release Build
         run: echo "RELEASE_BUILD=${{ github.event.inputs.build_type == 'release' }}" >> $GITHUB_ENV
