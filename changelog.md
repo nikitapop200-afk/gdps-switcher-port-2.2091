@@ -1,3 +1,7 @@
+# 2.4.0
+### Update for 2.2091
+- <cg>Update to Geode 6.1.0 and GD 2.2091</c>
+
 # 2.0.0
 ### Migrate to Geode v5 and removal of legacy GDPSUtils API
 - <cg>Migrated to Geode v5.</c>
