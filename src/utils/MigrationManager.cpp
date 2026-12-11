@@ -63,10 +63,12 @@ void MigrationManager::migrateData() {
 
     auto gdpsPath = savePath / "gdpses";
 
-    for (const auto& entry : std::filesystem::directory_iterator(savePath)) {
+        GEODE_UNWRAP_INTO(auto saveDirStd, savePath.toStdPath());
+        for (const auto& entry :
+        std::filesystem::directory_iterator(saveDirStd)) {
         if (!entry.is_regular_file()) continue;
 
-        auto fname = geode::utils::string::pathToString(entry.path().filename());
+        auto fName = entry.path().filename().string();
         if ((!fname.starts_with("CCGameManager-") && !fname.starts_with("CCLocalLevels-")) || !fname.ends_with(".dat")) {
             continue;
         }
