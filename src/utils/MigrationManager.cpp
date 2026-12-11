@@ -4,7 +4,7 @@
 #include <km7dev.server_api/include/ServerAPIEvents.hpp>
 
 Result<> MigrationManager::setup() {
-    auto savePath = dirs::getSaveDir() / "gdpses";
+    GEODE_UNWRAP_INTO(auto savePath, (dirs::getSaveDir() / "gdpses").toStdPath());
 
     std::error_code err;
     if (!std::filesystem::exists(savePath, err)) {
@@ -42,7 +42,13 @@ std::string MigrationManager::urlToFilenameSafe(std::string_view url) {
 }
 
 void MigrationManager::migrateData() {
-    auto savePath = dirs::getSaveDir();
+    auto savePathRes = dirs::getSaveDir().toStdPath();
+    if (!savePathRes) {
+        log::error("Failed to resolve save directory: {}", savePathRes.unwrapErr());
+        return;
+    }
+    std::filesystem::path savePath = std::move(savePathRes).unwrap();
+    std::filesystem::path gdpsPath = savePath / "gdpses";
 
     auto main = GDPSMain::get();
     auto oldSel = Mod::get()->getSavedValue<std::string>("server", "https://www.boomlings.com/database/");
@@ -58,26 +64,21 @@ void MigrationManager::migrateData() {
         }
     }
 
-    
     GDPSMain::get()->save();
 
-    auto gdpsPath = savePath / "gdpses";
-
-        GEODE_UNWRAP_INTO(auto saveDirStd, savePath.toStdPath());
-        for (const auto& entry :
-        std::filesystem::directory_iterator(saveDirStd)) {
+    for (const auto& entry : std::filesystem::directory_iterator(savePath)) {
         if (!entry.is_regular_file()) continue;
 
         auto fName = entry.path().filename().string();
-        if ((!fname.starts_with("CCGameManager-") && !fname.starts_with("CCLocalLevels-")) || !fname.ends_with(".dat")) {
+        if ((!fName.starts_with("CCGameManager-") && !fName.starts_with("CCLocalLevels-")) || !fName.ends_with(".dat")) {
             continue;
         }
 
-        auto start = fname.find('-') + 1;
-        auto end = fname.rfind(".dat");
+        auto start = fName.find('-') + 1;
+        auto end = fName.rfind(".dat");
         if (start == std::string::npos || end == std::string::npos || start >= end) continue;
 
-        auto name = fname.substr(start, end - start);
+        auto name = fName.substr(start, end - start);
         auto isBackup = name.ends_with("2");
         if (isBackup) {
             name.erase(name.length() - 1);
@@ -103,12 +104,12 @@ void MigrationManager::migrateData() {
             continue;
         }
 
-        auto newName = fname.substr(0, start - 1) + (isBackup ? "2" : "") + fname.substr(end);
+        auto newName = fName.substr(0, start - 1) + (isBackup ? "2" : "") + fName.substr(end);
         auto newPath = dir / newName;
 
-        std::filesystem::rename(savePath / fname, newPath, err);
+        std::filesystem::rename(entry.path(), newPath, err);
         if (err) {
-            log::error("Failed to move file '{}' to '{}': {}", fname, newPath.string(), err.message());
+            log::error("Failed to move file '{}' to '{}': {}", fName, newPath.string(), err.message());
         }
     }
     Mod::get()->setSavedValue<bool>("1.4.0-migration", true);
