@@ -69,7 +69,7 @@ void GDPSMain::save() const {
 
     std::error_code err;
     std::filesystem::rename(
-        (geode::dirs::getSaveDir() / "gdpses" / server->saveDir).toStdPath(),
+        std::filesystem::path((geode::dirs::getSaveDir() / "gdpses" / server->saveDir).string()),
         std::filesystem::path(std::string(saveDir)),
         err
     );
@@ -168,7 +168,11 @@ geode::Result<> GDPSMain::modifyRegisteredServer(const GDPSTypes::Server& server
         log::info("{}", oldPath.string());
 
         std::error_code errCode;
-        std::filesystem::rename(oldPath.toStdPath(), path.toStdPath(), errCode);
+        std::filesystem::rename(
+            std::filesystem::path(oldPath.string()),
+            std::filesystem::path(path.string()),
+            errCode
+        );
         if (errCode) {
             return geode::Err("Error moving save directory: {}", errCode.message());
         }
@@ -217,9 +221,10 @@ geode::Result<> GDPSMain::deleteServer(std::shared_ptr<GDPSTypes::Server> server
     }
 
     log::debug("Deleting {}", serverPath.string());
-    auto removed = asp::fs::removeDirAll(serverPath);
-    if (!removed) {
-        return geode::Err("Failed to delete save data for {}: {}", server->name, removed.unwrapErr());
+    std::error_code removeErr;
+    std::filesystem::remove_all(std::filesystem::path(serverPath.string()), removeErr);
+    if (removeErr) {
+        return geode::Err("Failed to delete save data for {}: {}", server->name, removeErr.message());
     }
 
     m_servers.erase(server->id);
